@@ -1,6 +1,6 @@
 # phonesim: virtual phones (and Macs) with real OS behaviour
 
-`phonesim` simulates **56 device models** running **Android, iOS, Linux, macOS and
+`phonesim` simulates **57 device models** running **Android, iOS, Linux, macOS and
 [agenticOS](https://github.com/olapwriter-prog/agenticOS)**, the headless phone OS run by
 `agentd`. Each simulator combines three parts:
 
@@ -19,14 +19,27 @@ You can drive the same engine from a CLI, a browser UI, or as a library. It has
 no dependencies and needs Node 18 or later.
 
 ```bash
-npm test                                   # 59 behaviour tests
+npm test                                   # behaviour tests
 node bin/phonesim.js list                  # the catalog
 node bin/phonesim.js info galaxy-z-fold6
 node bin/phonesim.js shell pixel-9         # interactive device
 node bin/phonesim.js shell oneplus-6 --os agentic   # agenticOS: agentd ctl
 node bin/phonesim.js bench video           # every model, same scenario
 npm start                                  # web UI on http://localhost:8080
+node bin/phonesim.js clone                 # copy a real phone over (wireless) adb
+node bin/phonesim.js shell clones/pixel-4a.json     # boot that copy
 ```
+
+### Cloning a real phone
+
+`phonesim clone` reads a phone that adb can see, over USB or **wireless debugging**
+(Developer options → Wireless debugging, then `adb pair <ip:port>` and
+`adb connect <ip:port>`). It only runs read-only commands (`getprop`, `wm`,
+`dumpsys battery/deviceidle/thermalservice`, `/proc/meminfo`, `df`) and writes a
+snapshot JSON without the serial number. `phonesim shell <snapshot.json>` boots a
+simulator with the phone's real build props, screen, RAM and Android version, in
+the state it was in: battery level, charger, temperature, Doze and battery saver.
+The model must be in the catalog; the Pixel 4a entry was made this way.
 
 > This is a **behavioural simulator**, not an instruction-set emulator. It does
 > not run real Android, iOS or macOS images. It models how those systems behave
@@ -40,7 +53,7 @@ npm start                                  # web UI on http://localhost:8080
 | OS | Models |
 |---|---|
 | **iOS** | iPhone SE (3rd gen), 12, 13, 14, 14 Pro, 15, 15 Pro, 15 Pro Max, 16, 16 Pro, 16 Pro Max, 17, Air, 17 Pro, 17 Pro Max |
-| **Android** | Pixel 6, 7, 8, 8a, 8 Pro, 9, 9 Pro XL, 10, 10 Pro · Galaxy S23, S24, S24 Ultra, S25, S25 Ultra, A55, Z Fold6, Z Flip6 · OnePlus 12, 13 · Xiaomi 14 · Redmi Note 13 · Nothing Phone (2) · Fairphone 5 · (stock Android on) OnePlus 6, 6T, Pocophone F1, Fairphone 4, Galaxy A3/A5 (2015) |
+| **Android** | Pixel 4a, Pixel 6, 7, 8, 8a, 8 Pro, 9, 9 Pro XL, 10, 10 Pro · Galaxy S23, S24, S24 Ultra, S25, S25 Ultra, A55, Z Fold6, Z Flip6 · OnePlus 12, 13 · Xiaomi 14 · Redmi Note 13 · Nothing Phone (2) · Fairphone 5 · (stock Android on) OnePlus 6, 6T, Pocophone F1, Fairphone 4, Galaxy A3/A5 (2015) |
 | **Linux** | PinePhone, PinePhone Pro (postmarketOS), Librem 5 (PureOS), Volla Phone X23 (Ubuntu Touch); also as an alternative OS on Pixel 6, Fairphone 5 and Apple-silicon Macs (Asahi) |
 | **macOS** | MacBook Air 13" M2/M3, 15" M3 · MacBook Pro 14" M3 Pro, 16" M3 Max · iMac 24" M3 · Mac mini M4 · Mac Studio M2 Max |
 | **agenticOS** | The phones agenticOS's install guide names as well supported by postmarketOS with working modem, calls and SMS: PinePhone, PinePhone Pro, OnePlus 6, OnePlus 6T, Pocophone F1, Fairphone 4, Fairphone 5, Galaxy A3 (2015), Galaxy A5 (2015); plus Librem 5 (ModemManager, as on Mobian). Not offered where it would need an oFono backend (Volla / Ubuntu Touch) or where postmarketOS has no working modem (Pixels, Galaxy S) |

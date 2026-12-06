@@ -3,7 +3,10 @@
 // interactively. Run `phonesim help` for usage.
 
 import readline from 'node:readline';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { Device, CHARGERS, DEVICES, OS_LABEL, getSpec, supportedOS, SCENARIOS, runScenario } from '../src/index.js';
+import { captureFromAdb, cloneDevice, listAdbDevices, applyCapturedState } from '../src/clone.js';
 
 const argv = process.argv.slice(2);
 const flags = {};
@@ -23,6 +26,9 @@ usage:
   phonesim scenario <name> <device|all> [--os <os>] [--json]
   phonesim bench <scenario> [--os <os>]        run a scenario on every model
   phonesim shell <device> [--os <os>] [--off] [--battery 0-100]
+  phonesim shell <snapshot.json>               boot a cloned phone in its captured state
+  phonesim clone [--serial <adb serial>] [--out clones/<id>.json] [--shell]
+                                               read a real phone over (wireless) adb
   phonesim serve [--port 8080]                 web UI
 
 scenarios: ${Object.entries(SCENARIOS).map(([k, v]) => `\n  ${k.padEnd(9)} ${v.describe}`).join('')}
@@ -128,15 +134,42 @@ function meta(d, line, ctx) {
     default: return `unknown command :${cmd} (try :help)`;
   }
 }
+function describeClone(c, snap) {
+  return [`  cloned from : a real ${snap.props['ro.product.model']} at ${c.capturedAt}`,
+    `  build       : ${snap.props['ro.build.id']} (patch ${snap.props['ro.build.version.security_patch']})`,
+    `  captured    : battery ${snap.battery.level}% ${snap.battery.charger ? `on ${snap.battery.charger} charger` : 'unplugged'}, ${snap.battery.tempC} °C, CPU ${snap.cpuTempC ?? '?'} °C, Doze ${snap.doze}`,
+    c.carrier || c.timezone ? `  network     : ${[c.carrier, snap.props['gsm.network.type'], c.timezone].filter(Boolean).join(', ')}` : null,
+    c.storage ? `  storage     : ${c.storage.used} used of ${c.storage.size}, ${c.userApps ?? '?'} user apps` : null].filter(Boolean).join('\n');
+}
+
+async function clone() {
+  if (!flags.serial) {
+    const devs = listAdbDevices();
+    out(devs.length ? `adb sees: ${devs.map(d => `${d.model} (${d.wireless ? 'wireless' : 'USB'})`).join(', ')}` : 'adb sees no phone');
+  }
+  const snap = captureFromAdb({ serial: flags.serial, onStep: s => process.stderr.write(`  reading ${s}…\n`) });
+  const file = flags.out || `clones/${snap.props['ro.product.model'].toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify(snap, null, 2) + '\n');
+  out(`saved ${file}  (no serial number stored)`);
+  if (flags.shell) await shell(file, snap);
+  else out(`boot it with: phonesim shell ${file}`);
+}
+
 const fmtEvent = e => `${fmtT(e.t).padStart(7)} ${e.level === 'warn' ? '⚠' : e.level === 'error' ? '✖' : ' '} ${e.tag}: ${e.msg}`;
 
-async function shell(id) {
-  const d = new Device(id, { os: flags.os, battery: flags.battery != null ? Number(flags.battery) / 100 : undefined });
+async function shell(id, snap) {
+  if (!snap && id.endsWith('.json')) snap = JSON.parse(readFileSync(id, 'utf8'));
+  const d = snap ? cloneDevice(snap, { boot: false }) : new Device(id, { os: flags.os, battery: flags.battery != null ? Number(flags.battery) / 100 : undefined });
   const ctx = { watch: true, quit: false };
   d.on(e => { if (ctx.watch && e.level !== 'debug') out(fmtEvent(e)); });
   const tty = process.stdin.isTTY;
   out(describeSpec(d.spec));
-  if (!flags.off) { d.os.boot(); d.runUntil(x => x.os.state !== 'booting', 300, 0.25); }
+  if (snap) out(describeClone(d.spec.clone, snap));
+  if (!flags.off) {
+    d.os.boot(); d.runUntil(x => x.os.state !== 'booting', 300, 0.25);
+    if (snap) applyCapturedState(d, snap);
+  }
   out(statusLine(d));
   if (tty) out('type :help for hardware commands, "help" for OS commands, :quit to exit');
   const prompt = () => {
@@ -200,6 +233,7 @@ async function main() {
       break;
     }
     case 'shell': if (!pos[1]) return out('usage: phonesim shell <device>'); await shell(pos[1]); break;
+    case 'clone': await clone(); break;
     case 'serve': { const { serve } = await import('../scripts/serve.js'); serve(Number(flags.port) || 8080); break; }
     default: out(`unknown command ${cmd}\n\n${USAGE}`); process.exitCode = 1;
   }

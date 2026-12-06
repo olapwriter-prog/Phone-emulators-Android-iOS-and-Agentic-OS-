@@ -255,8 +255,9 @@ export class AndroidOS extends BaseOS {
       'ro.product.device': s.id, 'ro.build.version.release': s.osVersion,
       'ro.build.version.sdk': { 6: 23, 10: 29, 11: 30, 13: 33, 14: 34, 15: 35, 16: 36 }[s.osVersion] || 35,
       'ro.soc.model': s.soc.name, 'ro.boot.verifiedbootstate': 'green',
-      'sys.boot_completed': this.state === 'on' || this.state === 'suspended' ? '1' : '0',
       'ro.sf.lcd_density': Math.round(s.display.ppi / 160) * 160 > 0 ? Math.min(640, Math.round(s.display.ppi * 0.9 / 40) * 40) : 420,
+      ...(s.props || {}), // real props from a cloned unit win over the generated ones
+      'sys.boot_completed': this.state === 'on' || this.state === 'suspended' ? '1' : '0',
     };
   }
 
@@ -278,7 +279,7 @@ export class AndroidOS extends BaseOS {
             `  AC powered: ${!!self.device.env.charger && self.device.env.charger.kind !== 'wireless'}`,
             `  Wireless powered: ${self.device.env.charger?.kind === 'wireless'}`,
             `  status: ${b.charging ? 2 : b.level >= 0.995 ? 5 : 3}`,
-            `  health: 2`, `  present: true`,
+            `  health: ${self.spec.clone?.batteryHealth ?? 2}`, `  present: true`,
             `  level: ${Math.round(b.level * 100)}`, `  scale: 100`,
             `  voltage: ${b.mV}`, `  temperature: ${Math.round(self.hw.thermal.tempC * 10)}`,
             `  technology: Li-ion`, `  cycle count: ${Math.floor(b.cycles)}`,

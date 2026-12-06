@@ -36,6 +36,7 @@ const SOC = {
   'M2 Max':              [14.8, 80, 1.5, 8, 4, 55],
   'M4':                  [14.7, 35, 0.6, 4, 6, 45],
   'Snapdragon 845':      [2.6, 5.5, 0.10, 4, 4, 0, 'sdot'],
+  'Snapdragon 730G':     [2.2, 5.0, 0.09, 2, 6, 0, 'sdot'],
   'Snapdragon 750G':     [2.3, 5.0, 0.09, 2, 6, 0, 'sdot'],
   'Snapdragon 410':      [0.35, 2.5, 0.10, 0, 4, 0, 'none'],
 };
@@ -118,6 +119,12 @@ export const DEVICES = [
   iphone('iphone-17-pro-max', 'iPhone 17 Pro Max', 2025, '26', [6.9, 1320, 2868, 120, 1, 'oled', 'island'], 'A19 Pro', 12, 5088, [40, 25, 'USB-C'], ['5g', '7', 1, 1], { massG: 233, cooling: 'vapor', display: { aod: true } }),
 
   // ------------------------------------------------------------ Android
+  // Pixel 4a (sunfish): spec and build props read from a real unit over wireless adb (phonesim clone)
+  android('pixel-4a', 'Pixel 4a', 'Google', 2020, '13', [5.81, 1080, 2340, 60, 60, 'oled', 'punch'], 'Snapdragon 730G', 6, 3140, [18, 0, 'USB-C'], ['4g', '5'], { massG: 143, more: { props: {
+    'ro.product.device': 'sunfish', 'ro.hardware': 'sunfish', 'ro.board.platform': 'sm6150', 'ro.soc.model': 'SM7150',
+    'ro.build.id': 'TQ3A.230805.001.S2', 'ro.build.fingerprint': 'google/sunfish/sunfish:13/TQ3A.230805.001.S2/12655424:user/release-keys',
+    'ro.build.version.security_patch': '2023-08-05', 'ro.product.cpu.abi': 'arm64-v8a', 'ro.sf.lcd_density': 440, 'ro.crypto.state': 'encrypted',
+  } } }),
   android('pixel-6', 'Pixel 6', 'Google', 2021, '15', [6.4, 1080, 2400, 90, 60, 'oled', 'punch'], 'Tensor', 8, 4614, [21, 21, 'USB-C'], ['5g', '6e'], { massG: 207, altOS: ['linux'] }),
   android('pixel-7', 'Pixel 7', 'Google', 2022, '16', [6.3, 1080, 2400, 90, 60, 'oled', 'punch'], 'Tensor G2', 8, 4355, [20, 20, 'USB-C'], ['5g', '6e'], { massG: 197 }),
   android('pixel-8', 'Pixel 8', 'Google', 2023, '16', [6.2, 1080, 2400, 120, 60, 'oled', 'punch'], 'Tensor G3', 8, 4575, [27, 18, 'USB-C'], ['5g', '7'], { massG: 187 }),

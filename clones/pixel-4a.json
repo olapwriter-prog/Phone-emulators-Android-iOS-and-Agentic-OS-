@@ -1,0 +1,58 @@
+{
+  "capturedAt": "2026-12-06T00:44:45.575Z",
+  "props": {
+    "ro.product.model": "Pixel 4a",
+    "ro.product.manufacturer": "Google",
+    "ro.product.device": "sunfish",
+    "ro.hardware": "sunfish",
+    "ro.board.platform": "sm6150",
+    "ro.soc.model": "SM7150",
+    "ro.build.version.release": "13",
+    "ro.build.version.sdk": "33",
+    "ro.build.id": "TQ3A.230805.001.S2",
+    "ro.build.fingerprint": "google/sunfish/sunfish:13/TQ3A.230805.001.S2/12655424:user/release-keys",
+    "ro.build.version.security_patch": "2023-08-05",
+    "ro.product.cpu.abi": "arm64-v8a",
+    "ro.crypto.state": "encrypted",
+    "ro.sf.lcd_density": "440",
+    "persist.sys.locale": "en-US",
+    "persist.sys.timezone": "Asia/Kolkata",
+    "gsm.sim.operator.alpha": "Jio",
+    "gsm.network.type": "IWLAN"
+  },
+  "display": {
+    "w": 1080,
+    "h": 2340,
+    "density": 440
+  },
+  "ramGB": 5.5,
+  "cpuMaxMHz": [
+    1805,
+    1805,
+    1805,
+    1805,
+    1805,
+    1805,
+    2208,
+    2208
+  ],
+  "battery": {
+    "level": 97,
+    "tempC": 29.6,
+    "mV": 4348,
+    "health": 6,
+    "status": 2,
+    "charger": "ac",
+    "chargerW": 15
+  },
+  "doze": "ACTIVE",
+  "screenOn": true,
+  "thermalStatus": 0,
+  "cpuTempC": 58.2,
+  "batterySaver": false,
+  "storage": {
+    "size": "110G",
+    "used": "14G"
+  },
+  "userApps": 9
+}

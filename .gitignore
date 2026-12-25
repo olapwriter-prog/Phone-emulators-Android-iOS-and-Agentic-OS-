@@ -3,3 +3,8 @@ node_modules/
 .DS_Store
 *.png
 !web/**/*.png
+
+# Pixel 4a emulator binaries and phone storage (large)
+pixel4a/sdk/
+pixel4a/avd/
+pixel4a/logs/
